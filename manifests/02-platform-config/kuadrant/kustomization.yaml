@@ -5,3 +5,5 @@ resources:
   - service-annotation.yaml
   - kuadrant.yaml
   - authorino.yaml
+patches:
+  - path: authorino-env-patch.yaml

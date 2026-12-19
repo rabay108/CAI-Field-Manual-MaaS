@@ -1,5 +1,5 @@
 kind: DataScienceCluster
-apiVersion: datasciencecluster.opendatahub.io/v2
+apiVersion: datasciencecluster.opendatahub.io/v3
 metadata:
   name: default-dsc
   labels:
@@ -11,10 +11,17 @@ spec:
       managementState: Managed
     # -- RHOAI Dashboard --
     dashboard:
-      managementState: Managed
+      standard:
+        managementState: Managed
+      maasPortal:
+        managementState: Managed
+#      managementState: Managed
     # -- Feast Operator (feature store) --
-    feastoperator:
-      managementState: Managed
+#    feastoperator:
+#      managementState: Managed
+    data:
+      featureStore:
+        managementState: Managed
     # -- AI Gateway (MaaS modularization, RHOAI 3.5+) --
     aigateway:
       managementState: Managed
@@ -48,18 +55,21 @@ spec:
     mlflowoperator:
       managementState: Managed
     # -- Model Registry --
-    modelregistry:
+#    modelregistry:
+#      managementState: Managed
+#      registriesNamespace: rhoai-model-registries
+    aiHub:
+      instancesNamespace: rhoai-model-registries
       managementState: Managed
-      registriesNamespace: rhoai-model-registries
     # -- Ray (distributed computing) --
     ray:
       managementState: Managed
     # -- Trainer --
     trainer:
-      managementState: Removed
-    # -- Training Operator --
-    trainingoperator:
       managementState: Managed
+    # -- Training Operator --
+    #trainingoperator:
+    #  managementState: Managed
     # -- TrustyAI (evaluation) --
     trustyai:
       eval:
