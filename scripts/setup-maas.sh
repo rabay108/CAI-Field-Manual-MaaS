@@ -1073,7 +1073,7 @@ if should_run 2; then
         oc label namespace "$MAAS_API_NS" maas.opendatahub.io/gateway-access=true --overwrite 2>/dev/null || true
     fi
 fi
-
+#
 # =============================================================================
 # Phase 3: MaaS Platform (PostgreSQL + secrets before DSC enables modelsAsService)
 # =============================================================================
@@ -1183,6 +1183,49 @@ if should_run 3; then
             security.opendatahub.io/authorino-tls-bootstrap="true" --overwrite
     fi
 fi
+#
+# Step 8: Ensure Authorino TLS + SSL env vars are configured now that Kuadrant is Ready
+    if oc get authorino authorino -n kuadrant-system &>/dev/null 2>&1; then
+        log_step "Patching Authorino CR to enable TLS listener..."
+        if [ "$DRY_RUN" = true ]; then
+            log_info "[DRY RUN] oc patch authorino authorino -n kuadrant-system --type=merge (enable TLS + certSecretRef)"
+        else
+            oc patch authorino authorino -n kuadrant-system --type=merge --patch '{
+              "spec": {
+                "listener": {
+                  "tls": {
+                    "enabled": true,
+                    "certSecretRef": {
+                      "name": "authorino-server-cert"
+                    }
+                  }
+                }
+              }
+            }'
+            log_info "Authorino TLS listener enabled with certSecretRef: authorino-server-cert"
+        fi
+
+        log_step "Configuring Authorino TLS env vars..."
+        if [ "$DRY_RUN" = true ]; then
+            log_info "[DRY RUN] Would wait for deployment/authorino and set SSL_CERT_FILE and REQUESTS_CA_BUNDLE"
+        else
+            oc -n kuadrant-system wait --for=condition=Available deployment/authorino --timeout=60s 2>/dev/null || \
+                log_warn "deployment/authorino not yet Available, attempting set env anyway"
+            run_cmd oc -n kuadrant-system set env deployment/authorino \
+                SSL_CERT_FILE=/etc/ssl/certs/openshift-service-ca/service-ca-bundle.crt \
+                REQUESTS_CA_BUNDLE=/etc/ssl/certs/openshift-service-ca/service-ca-bundle.crt
+            log_info "Authorino SSL env vars set"
+        fi
+
+        if [ "$DRY_RUN" = false ]; then
+            oc get secret authorino-server-cert -n kuadrant-system &>/dev/null && \
+                log_info "Authorino TLS cert generated" || \
+                log_warn "Authorino TLS cert not yet available"
+        fi
+    else
+        log_warn "Authorino CR still not found in kuadrant-system after Step 7 - check kuadrant operator logs"
+    fi
+#
 
 # =============================================================================
 # Phase 4: RHOAI Configuration (DSC enables MaaS after DB exists)

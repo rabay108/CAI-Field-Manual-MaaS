@@ -16,7 +16,19 @@ spec:
     genAiStudio: true
     modelAsService: true
     observabilityDashboard: true
-#    externalModels: true  # Technology Preview - enables External models tab under Deployments
+    agentConfigManagement: true
+    agentOps: true
+    agentsCatalog: true
+    mcpCatalog: true
+    mcpRegistry: true
+    genAiTracing: true
+    globalProjectPrompts: true
+    guardrails: true
+    promptManagement: true
+    automl: true
+    autorag: true
+    llmdTemplates: true
+    vLLMDeploymentOnMaaS: true
   hardwareProfileOrder: []
   notebookController:
     enabled: true

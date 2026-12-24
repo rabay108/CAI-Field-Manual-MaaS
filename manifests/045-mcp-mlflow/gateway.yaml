@@ -1,0 +1,22 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: mcp-gateway
+  namespace: mcp-gateway
+spec:
+  gatewayClassName: openshift-default
+  listeners:
+    - name: mcp
+      hostname: "mcp.apps.ocp.6nzcg.sandbox2.opentlc.com"
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: All
+    - name: mcp-backends
+      hostname: "*.mcp.internal"
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: All

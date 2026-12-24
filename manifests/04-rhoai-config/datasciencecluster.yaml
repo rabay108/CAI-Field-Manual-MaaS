@@ -15,10 +15,6 @@ spec:
         managementState: Managed
       maasPortal:
         managementState: Managed
-#      managementState: Managed
-    # -- Feast Operator (feature store) --
-#    feastoperator:
-#      managementState: Managed
     data:
       featureStore:
         managementState: Managed
@@ -52,12 +48,11 @@ spec:
     llamastackoperator:
       managementState: Removed
     # -- MLflow Operator --
+    mcplifecycleoperator:
+      managementState: Managed
+    # -- MLflow Operator --
     mlflowoperator:
       managementState: Managed
-    # -- Model Registry --
-#    modelregistry:
-#      managementState: Managed
-#      registriesNamespace: rhoai-model-registries
     aiHub:
       instancesNamespace: rhoai-model-registries
       managementState: Managed
@@ -67,9 +62,6 @@ spec:
     # -- Trainer --
     trainer:
       managementState: Managed
-    # -- Training Operator --
-    #trainingoperator:
-    #  managementState: Managed
     # -- TrustyAI (evaluation) --
     trustyai:
       eval:
